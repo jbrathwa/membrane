@@ -1,0 +1,151 @@
+# =============================================================================
+# Membrane — Prod Deployment Variables
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in the values below.
+# Do NOT commit terraform.tfvars — it contains sensitive credentials.
+#
+# Naming convention: <prefix>-<name>-<environment>
+# Example with resource_prefix = "ca09" and name = "membrane", environment = "prod":
+#   Container App   → ca09-api-membrane-prod  (truncated to 32 chars)
+#   Key Vault       → kv09-membrane-prod      (truncated to 24 chars)
+#   Storage Account → sa09membraneprod        (lowercase, no hyphens, 24 chars)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Identity
+# -----------------------------------------------------------------------------
+
+subscription_id = "00000000-0000-0000-0000-000000000000"   # Azure subscription ID
+resource_group  = "example-membrane-prod-rg"   # pre-existing RG supplied
+
+name        = "membrane"
+environment = "prod"
+location    = "eastus"
+
+# -----------------------------------------------------------------------------
+# Resource naming
+# -----------------------------------------------------------------------------
+# Global fallback prefix for all resources. The example team will supply the
+# correct value for this deployment.
+resource_prefix = "rolai"
+
+# Per-resource-type prefix overrides supplied by the example team.
+# Supported keys: key_vault, storage_account, container_app, container_app_env,
+#                 log_analytics_workspace, redis
+#
+# Example (example suffix "09"):
+resource_prefixes = {
+  key_vault               = "kv09"
+  storage_account         = "sa09"
+  container_app           = "ca09"
+  container_app_env       = "cae09"
+  log_analytics_workspace = "law09"
+  redis                   = "redis09"
+}
+
+tags = {
+  Environment = "prod"
+  Project     = "membrane"
+  ManagedBy   = "terraform"
+}
+
+# -----------------------------------------------------------------------------
+# Networking — supplied by example networking team
+# -----------------------------------------------------------------------------
+container_apps_internal_load_balancer = true   # set to false only for public/dev deployments
+
+# Subnet resource IDs
+# container_apps_subnet_id : subnet with Microsoft.App/environments delegation
+# private_subnet_id        : subnet for private endpoints
+existing_subnets = {
+  container_apps_subnet_id = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/virtualNetworks/.../subnets/containerapps-snet"
+  private_subnet_id        = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/virtualNetworks/.../subnets/private-snet"
+}
+
+# -----------------------------------------------------------------------------
+# Private DNS Zones — supplied by example security team
+# -----------------------------------------------------------------------------
+# Supported keys:
+#   redis           - privatelink.redis.azure.net
+#   container_apps  - privatelink.azurecontainerapps.io
+#   key_vault       - privatelink.vaultcore.azure.net
+#   blob_storage    - privatelink.blob.core.windows.net
+#   table_storage   - privatelink.table.core.windows.net
+#
+# Leave empty ({}) if DNS registration will be managed manually.
+# Example:
+# private_dns_zone_ids = {
+#   redis          = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateDnsZones/privatelink.redis.azure.net"
+#   container_apps = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateDnsZones/privatelink.azurecontainerapps.io"
+#   key_vault      = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+#   blob_storage   = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net"
+#   table_storage  = "/subscriptions/.../resourceGroups/.../providers/Microsoft.Network/privateDnsZones/privatelink.table.core.windows.net"
+# }
+private_dns_zone_ids = {}
+
+# -----------------------------------------------------------------------------
+# Application — Auth0
+# -----------------------------------------------------------------------------
+auth0_domain        = "your-tenant.auth0.com"
+auth0_client_id     = "your-auth0-client-id"
+auth0_client_secret = "your-auth0-client-secret"   # sensitive
+
+# -----------------------------------------------------------------------------
+# Application — Database
+# -----------------------------------------------------------------------------
+mongo_uri = "mongodb+srv://..."   # sensitive
+
+# -----------------------------------------------------------------------------
+# Container Registry — Harbor
+# -----------------------------------------------------------------------------
+harbor_host     = "harbor.integration.app"
+harbor_username = "your-harbor-username"
+harbor_password = "your-harbor-password"   # sensitive
+
+# -----------------------------------------------------------------------------
+# Image
+# -----------------------------------------------------------------------------
+image_tag = "latest"
+
+# -----------------------------------------------------------------------------
+# Domain
+# -----------------------------------------------------------------------------
+domain_name = "azure.int-membrane.com"
+
+# -----------------------------------------------------------------------------
+# Container App sizing — adjust per environment
+# -----------------------------------------------------------------------------
+api_cpu        = 1
+api_memory     = "2Gi"
+api_min_replicas = 1
+api_max_replicas = 2
+
+ui_cpu        = 0.25
+ui_memory     = "0.5Gi"
+ui_min_replicas = 1
+ui_max_replicas = 5
+
+console_cpu        = 0.25
+console_memory     = "0.5Gi"
+console_min_replicas = 1
+console_max_replicas = 5
+
+runner_cpu        = 0.25
+runner_memory     = "0.5Gi"
+runner_min_replicas = 1
+runner_max_replicas = 5
+
+instant_tasks_worker_cpu        = 0.5
+instant_tasks_worker_memory     = "1Gi"
+instant_tasks_worker_min_replicas = 2
+instant_tasks_worker_max_replicas = 10
+
+queued_tasks_worker_cpu        = 0.5
+queued_tasks_worker_memory     = "1Gi"
+queued_tasks_worker_min_replicas = 2
+queued_tasks_worker_max_replicas = 10
+
+orchestrator_cpu        = 0.5
+orchestrator_memory     = "1Gi"
+orchestrator_min_replicas = 2
+orchestrator_max_replicas = 2
